@@ -1,0 +1,1590 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NEXUS — Plataforma de Cursos Tech</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Orbitron:wght@700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    /* ════ TOKENS ════ */
+    :root {
+      --neon:  #00ffe7;
+      --neon2: #7b2fff;
+      --neon3: #ff2d78;
+      --bg:    #060912;
+      --bg2:   #090e1c;
+      --panel: rgba(9,14,28,.92);
+      --brd:   rgba(0,255,231,.11);
+      --brd2:  rgba(0,255,231,.26);
+      --dim:   #3d5575;
+      --txt:   #c2d4ec;
+      --glow:  0 0 20px rgba(0,255,231,.5), 0 0 50px rgba(0,255,231,.15);
+    }
+
+    /* ════ RESET ════ */
+    *, *::before, *::after { box-sizing: border-box; }
+    html  { scroll-behavior: smooth; }
+    body  {
+      font-family: 'Rajdhani', sans-serif;
+      background: var(--bg);
+      color: var(--txt);
+      padding-top: 70px;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* ════ BG DECORATION ════ */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(0,255,231,.028) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,255,231,.028) 1px, transparent 1px);
+      background-size: 46px 46px;
+    }
+    .amb { position: fixed; border-radius: 50%; filter: blur(100px); pointer-events: none; z-index: 0; }
+    .amb1 { width:580px; height:580px; background:rgba(123,47,255,.09); top:-180px; right:-180px; }
+    .amb2 { width:400px; height:400px; background:rgba(0,255,231,.05);  bottom:0;   left:-130px; }
+    .amb3 { width:300px; height:300px; background:rgba(255,45,120,.05);  top:60%;    right:5%;    }
+
+    /* ════ STACKING ════ */
+    nav, main, footer, .modal, .offcanvas, .toast-container { position: relative; z-index: 2; }
+
+    /* ════ SCROLLBAR ════ */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: rgba(0,255,231,.2); border-radius: 3px; }
+
+    /* ════════════════════════════════════════
+       NAVBAR
+    ════════════════════════════════════════ */
+    .navbar {
+      background: rgba(6,9,18,.96) !important;
+      backdrop-filter: blur(22px);
+      border-bottom: 1px solid var(--brd2);
+      height: 70px;
+    }
+    .brand {
+      font-family: 'Orbitron', monospace;
+      font-weight: 900;
+      font-size: 1.3rem;
+      letter-spacing: 3px;
+      color: var(--neon) !important;
+      text-shadow: var(--glow);
+      text-decoration: none;
+    }
+    .brand b { color: var(--neon2); text-shadow: 0 0 20px rgba(123,47,255,.7); }
+
+    .nav-pill {
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 600;
+      font-size: .85rem;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--dim) !important;
+      padding: .34rem .8rem !important;
+      border-radius: 4px;
+      transition: color .2s, background .2s;
+      text-decoration: none;
+    }
+    .nav-pill:hover, .nav-pill.active {
+      color: var(--neon) !important;
+      background: rgba(0,255,231,.09);
+    }
+
+    .ham-btn {
+      background: transparent;
+      border: 1px solid var(--brd2);
+      border-radius: 6px;
+      width: 36px; height: 36px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .ham-btn:hover { background: rgba(0,255,231,.09); }
+    .ham-btn svg { fill: var(--neon); }
+
+    .badge-online {
+      font-family: 'Space Mono', monospace;
+      font-size: .58rem; letter-spacing: 1px;
+      background: rgba(0,255,231,.09);
+      border: 1px solid rgba(0,255,231,.28);
+      color: var(--neon);
+      border-radius: 3px;
+      padding: 3px 8px;
+    }
+
+    .btn-main {
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      font-size: .83rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, var(--neon2), var(--neon));
+      color: #060912 !important;
+      border: none;
+      border-radius: 6px;
+      padding: .45rem 1.2rem;
+      cursor: pointer;
+      transition: filter .2s, transform .15s, box-shadow .2s;
+      display: inline-flex; align-items: center; gap: 5px;
+      white-space: nowrap;
+    }
+    .btn-main:hover { filter:brightness(1.12); transform:translateY(-1px); box-shadow:0 0 22px rgba(0,255,231,.35); }
+
+    /* ════════════════════════════════════════
+       OFFCANVAS
+    ════════════════════════════════════════ */
+    .offcanvas {
+      background: var(--bg2) !important;
+      border-right: 1px solid var(--brd2) !important;
+      max-width: 272px;
+    }
+    .offcanvas-header { border-bottom: 1px solid var(--brd); padding: 1.3rem 1.5rem; }
+    .oc-group-lbl {
+      font-family: 'Space Mono', monospace;
+      font-size: .55rem; letter-spacing: 2px; color: var(--dim);
+      text-transform: uppercase;
+      padding: .8rem 1rem .25rem;
+    }
+    .oc-nav-link {
+      display: flex; align-items: center; gap: .7rem;
+      padding: .6rem 1rem;
+      border-radius: 6px;
+      color: var(--dim);
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 600; font-size: .9rem; letter-spacing: .8px; text-transform: uppercase;
+      text-decoration: none;
+      border: 1px solid transparent;
+      transition: all .2s;
+      margin-bottom: 2px;
+    }
+    .oc-nav-link:hover { color: var(--neon); background: rgba(0,255,231,.07); border-color: var(--brd2); }
+    .oc-nav-icon {
+      width: 28px; height: 28px; border-radius: 5px;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(0,255,231,.07); flex-shrink: 0; font-size: .95rem;
+    }
+    .oc-footer {
+      margin-top: auto;
+      padding: 1rem;
+      border: 1px solid var(--brd);
+      border-radius: 8px;
+      background: rgba(0,255,231,.02);
+      font-family: 'Space Mono', monospace;
+      font-size: .58rem; color: var(--dim); letter-spacing: .8px; line-height: 1.8;
+    }
+
+    /* ════════════════════════════════════════
+       BOOT / SPINNER SCREEN
+    ════════════════════════════════════════ */
+    #boot-screen {
+      position: fixed; inset: 0; z-index: 9999;
+      background: var(--bg);
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column; gap: 1.5rem;
+      transition: opacity .6s ease;
+    }
+    .boot-logo {
+      font-family: 'Orbitron', monospace;
+      font-weight: 900;
+      font-size: clamp(2.2rem, 6vw, 3.6rem);
+      letter-spacing: 6px;
+      color: var(--neon);
+      text-shadow: var(--glow);
+      animation: neonPulse 1.4s infinite alternate;
+    }
+    @keyframes neonPulse {
+      from { text-shadow: 0 0 8px rgba(0,255,231,.3); }
+      to   { text-shadow: 0 0 32px rgba(0,255,231,.95), 0 0 70px rgba(0,255,231,.3); }
+    }
+    .boot-track { width: 260px; height: 3px; background: rgba(255,255,255,.06); border-radius: 2px; overflow: hidden; }
+    .boot-fill  { height: 100%; background: linear-gradient(90deg,var(--neon2),var(--neon)); border-radius: 2px; animation: bootFill 1.7s ease forwards; }
+    @keyframes bootFill { from { width:0 } to { width:100% } }
+    .boot-status { font-family: 'Space Mono', monospace; font-size: .68rem; color: var(--dim); letter-spacing: 1px; }
+
+    /* ════════════════════════════════════════
+       SECTION HEADERS
+    ════════════════════════════════════════ */
+    section { scroll-margin-top: 86px; }
+    .sec-head { display: flex; align-items: flex-end; gap: 1.2rem; margin-bottom: 2rem; }
+    .sec-tag   { font-family: 'Space Mono', monospace; font-size: .58rem; letter-spacing: 2px; color: var(--neon); opacity: .7; text-transform: uppercase; }
+    .sec-title { font-family: 'Orbitron', monospace; font-weight: 700; font-size: clamp(1.1rem, 2.5vw, 1.5rem); color: #fff; line-height: 1.1; }
+    .sec-title em { font-style: normal; color: var(--neon); text-shadow: var(--glow); }
+    .sec-rule  { flex: 1; height: 1px; background: linear-gradient(90deg, var(--brd2), transparent); }
+
+    /* ════════════════════════════════════════
+       CAROUSEL  ← THE FIX
+       Bootstrap's .carousel-item is position:relative
+       and defaults to display:none / display:block.
+       We set an explicit height on both the wrapper
+       and the item, then fill it with a positioned div.
+    ════════════════════════════════════════ */
+    #hero-carousel {
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--brd2);
+      box-shadow: 0 0 60px rgba(0,255,231,.07), 0 24px 60px rgba(0,0,0,.6);
+    }
+    /* explicit heights so slide content is visible */
+    #hero-carousel .carousel-inner,
+    #hero-carousel .carousel-item { height: 420px; }
+
+    /* full-bleed slide background – must be absolute so Bootstrap can still transition */
+    .slide-wrap {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+    }
+
+    /* gradient per slide */
+    .sw-1 { background: linear-gradient(130deg,#0c0022 0%,#22006e 45%,#051832 100%); }
+    .sw-2 { background: linear-gradient(130deg,#001228 0%,#003468 45%,#001c30 100%); }
+    .sw-3 { background: linear-gradient(130deg,#001c0a 0%,#004825 45%,#001810 100%); }
+    .sw-4 { background: linear-gradient(130deg,#1c000e 0%,#500025 45%,#1c0010 100%); }
+
+    /* right-side decorative glow ball */
+    .slide-glow {
+      position: absolute;
+      right: -60px; top: 50%;
+      transform: translateY(-50%);
+      width: 400px; height: 400px;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+    }
+    .sg-1 { background: radial-gradient(circle, rgba(123,47,255,.55), transparent 70%); }
+    .sg-2 { background: radial-gradient(circle, rgba(0,255,231,.35), transparent 70%); }
+    .sg-3 { background: radial-gradient(circle, rgba(0,255,100,.35), transparent 70%); }
+    .sg-4 { background: radial-gradient(circle, rgba(255,45,120,.45), transparent 70%); }
+
+    /* decorative SVG art (right side) */
+    .slide-art {
+      position: absolute;
+      right: 6%; top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      opacity: .5;
+    }
+
+    /* grid mesh overlay */
+    .slide-mesh {
+      position: absolute; inset: 0; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(0,255,231,.025) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(0,255,231,.025) 1px,transparent 1px);
+      background-size: 44px 44px;
+    }
+
+    /* text content */
+    .slide-content {
+      position: absolute;
+      left: 7%; bottom: 10%; right: 52%;
+      z-index: 4;
+    }
+    @media (max-width: 768px) { .slide-content { right: 7%; } }
+
+    .hero-eyebrow {
+      font-family: 'Space Mono', monospace;
+      font-size: .6rem; letter-spacing: 3px;
+      color: var(--neon); text-shadow: var(--glow);
+      text-transform: uppercase;
+      margin-bottom: .5rem;
+    }
+    .hero-title {
+      font-family: 'Orbitron', monospace;
+      font-weight: 900;
+      font-size: clamp(1.4rem, 3.2vw, 2.35rem);
+      color: #fff;
+      line-height: 1.2;
+      text-shadow: 0 2px 24px rgba(0,0,0,.9);
+      margin-bottom: .75rem;
+    }
+    .hero-sub {
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 500;
+      font-size: 1rem;
+      color: rgba(195,215,245,.72);
+      line-height: 1.55;
+      margin-bottom: 1.25rem;
+    }
+
+    .carousel-indicators [data-bs-target] {
+      width: 26px; height: 3px; border-radius: 2px;
+      background: rgba(0,255,231,.35); border: none;
+      transition: all .3s;
+    }
+    .carousel-indicators .active {
+      background: var(--neon); width: 46px;
+      box-shadow: var(--glow);
+    }
+
+    /* ════════════════════════════════════════
+       STAT CARDS
+    ════════════════════════════════════════ */
+    .stat-card {
+      background: var(--panel);
+      border: 1px solid var(--brd);
+      border-radius: 10px;
+      padding: 1.4rem 1.5rem;
+      position: relative; overflow: hidden;
+      backdrop-filter: blur(14px);
+      transition: border-color .3s, transform .25s;
+    }
+    .stat-card::before {
+      content: ''; position: absolute; top:0; left:0; right:0; height:2px;
+      background: linear-gradient(90deg,var(--neon2),var(--neon));
+      opacity: 0; transition: opacity .3s;
+    }
+    .stat-card:hover { border-color: var(--brd2); transform: translateY(-4px); }
+    .stat-card:hover::before { opacity: 1; }
+    .stat-icon {
+      width: 40px; height: 40px; border-radius: 7px;
+      background: rgba(0,255,231,.1); border: 1px solid rgba(0,255,231,.18);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: .9rem; font-size: 1.1rem; color: var(--neon);
+    }
+    .stat-val   { font-family:'Orbitron',monospace; font-size:1.9rem; font-weight:700; color:#fff; line-height:1; }
+    .stat-label { font-size:.75rem; letter-spacing:1px; color:var(--dim); text-transform:uppercase; margin-top:.3rem; }
+    .stat-delta { font-family:'Space Mono',monospace; font-size:.62rem; color:var(--neon); margin-top:.5rem; }
+
+    /* ════════════════════════════════════════
+       FILTER TOOLBAR
+    ════════════════════════════════════════ */
+    .filter-bar {
+      display: flex; flex-wrap: wrap; gap: 7px; align-items: center;
+      padding: .85rem 1.1rem;
+      background: var(--panel);
+      border: 1px solid var(--brd);
+      border-radius: 10px;
+      margin-bottom: 1.8rem;
+    }
+    .filter-bar-label {
+      font-family: 'Space Mono', monospace;
+      font-size: .57rem; letter-spacing: 2px; color: var(--dim);
+    }
+    .fbtn {
+      font-family: 'Space Mono', monospace;
+      font-size: .58rem; letter-spacing: .8px; text-transform: uppercase;
+      padding: 5px 12px; border-radius: 4px;
+      background: transparent; color: var(--dim);
+      border: 1px solid var(--brd);
+      transition: all .2s; cursor: pointer;
+    }
+    .fbtn:hover, .fbtn.active { color: var(--neon); border-color: var(--brd2); background: rgba(0,255,231,.08); }
+    .filter-sep { width:1px; height:20px; background:var(--brd); margin:0 2px; }
+
+    /* dropdown */
+    .dropdown-menu {
+      background: var(--bg2) !important;
+      border: 1px solid var(--brd2) !important;
+      border-radius: 8px !important; padding: .5rem !important;
+      box-shadow: 0 16px 40px rgba(0,0,0,.85) !important;
+      min-width: 180px;
+    }
+    .dd-hdr { font-family:'Space Mono',monospace; font-size:.55rem; letter-spacing:2px; color:var(--dim); text-transform:uppercase; padding:.4rem .85rem .2rem; }
+    .dd-item {
+      font-family: 'Rajdhani', sans-serif; font-weight:600; font-size:.9rem;
+      color: var(--dim); padding:.45rem .85rem; border-radius:5px;
+      display:flex; align-items:center; gap:.55rem;
+      transition:all .15s; cursor:pointer; text-decoration:none;
+    }
+    .dd-item:hover { color:var(--neon); background:rgba(0,255,231,.08); }
+    .dd-div { border-top:1px solid var(--brd); margin:.4rem 0; }
+
+    /* ════════════════════════════════════════
+       COURSE CARDS
+    ════════════════════════════════════════ */
+    .course-card {
+      background: var(--panel);
+      border: 1px solid var(--brd);
+      border-radius: 10px;
+      overflow: hidden;
+      height: 100%;
+      display: flex; flex-direction: column;
+      transition: border-color .3s, transform .25s, box-shadow .3s;
+    }
+    .course-card:hover {
+      border-color: rgba(0,255,231,.3);
+      transform: translateY(-5px);
+      box-shadow: 0 14px 44px rgba(0,255,231,.06);
+    }
+
+    /* thumbnail */
+    .course-thumb {
+      height: 170px; flex-shrink: 0;
+      position: relative;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .thumb-fe1 { background: linear-gradient(135deg,#0d0028,#28006a,rgba(0,255,231,.06)); }
+    .thumb-be  { background: linear-gradient(135deg,#001e14,#004e3a,rgba(0,255,231,.05)); }
+    .thumb-dv  { background: linear-gradient(135deg,#1a0a00,#5a2800,rgba(255,140,0,.05)); }
+    .thumb-ai  { background: linear-gradient(135deg,#00001e,#080a50,rgba(123,47,255,.1)); }
+    .thumb-sec { background: linear-gradient(135deg,#1a0010,#480028,rgba(255,45,120,.07)); }
+    .thumb-ot  { background: linear-gradient(135deg,#0a0a14,#1e1e30,rgba(255,255,255,.03)); }
+
+    .thumb-art { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; opacity:.5; }
+    .thumb-bot {
+      position: absolute; bottom:0; left:0; right:0;
+      padding: .7rem 1rem;
+      background: linear-gradient(0deg,rgba(6,9,18,.95) 55%,transparent 100%);
+      font-family: 'Orbitron', monospace; font-weight:700; font-size:.6rem;
+      letter-spacing:1px; color:rgba(195,215,245,.6); text-transform:uppercase; z-index:2;
+    }
+    .cat-pill {
+      position:absolute; top:9px; left:9px; z-index:3;
+      font-family:'Space Mono',monospace; font-size:.54rem; letter-spacing:1.5px; text-transform:uppercase;
+      padding:3px 9px; border-radius:3px;
+      background:rgba(6,9,18,.85); border:1px solid var(--brd2); color:var(--neon);
+    }
+    .lvl-pill {
+      position:absolute; top:9px; right:9px; z-index:3;
+      font-family:'Space Mono',monospace; font-size:.54rem; letter-spacing:1px; text-transform:uppercase;
+      padding:3px 9px; border-radius:3px;
+    }
+    .lvl-ini { background:rgba(0,255,231,.09); color:var(--neon); border:1px solid rgba(0,255,231,.2); }
+    .lvl-int { background:rgba(123,47,255,.12); color:#b07cff; border:1px solid rgba(123,47,255,.25); }
+    .lvl-adv { background:rgba(255,45,120,.09); color:var(--neon3); border:1px solid rgba(255,45,120,.2); }
+
+    /* card body */
+    .course-body { padding:1rem 1.1rem; display:flex; flex-direction:column; flex:1; }
+    .course-title { font-family:'Orbitron',monospace; font-weight:700; font-size:.76rem; color:#e8f4ff; line-height:1.35; margin-bottom:.4rem; letter-spacing:.3px; }
+    .course-instructor { font-size:.8rem; color:var(--dim); margin-bottom:.7rem; display:flex; align-items:center; gap:4px; }
+    .course-tags { display:flex; flex-wrap:wrap; gap:4px; margin-bottom:.8rem; }
+    .c-tag {
+      font-family:'Space Mono',monospace; font-size:.52rem; letter-spacing:.3px;
+      padding:2px 8px; border-radius:3px;
+      border:1px solid var(--brd2); color:var(--dim); background:rgba(255,255,255,.02);
+    }
+    .c-tag-cert  { border-color:rgba(255,215,0,.28); color:#ffd76e; }
+    .c-tag-video { border-color:rgba(0,255,231,.18); color:var(--neon); }
+
+    .course-meta {
+      display:flex; justify-content:space-between;
+      font-family:'Space Mono',monospace; font-size:.6rem; color:var(--dim);
+      padding-top:.7rem; margin-top:auto; border-top:1px solid var(--brd); margin-bottom:.85rem;
+    }
+    .course-actions { display:flex; gap:6px; }
+
+    /* collapse details */
+    .course-detail {
+      border-top:1px solid var(--brd);
+      background:rgba(0,255,231,.015);
+      padding:.9rem 1.1rem;
+      font-size:.85rem; color:var(--dim); font-family:'Rajdhani',sans-serif; line-height:1.6;
+    }
+    .detail-lbl { font-family:'Space Mono',monospace; font-size:.62rem; letter-spacing:1px; color:var(--neon); display:block; margin-bottom:.35rem; }
+
+    /* ════════════════════════════════════════
+       GENERIC BUTTONS
+    ════════════════════════════════════════ */
+    .btn-neon {
+      font-family:'Rajdhani',sans-serif; font-weight:700; font-size:.8rem;
+      letter-spacing:1.4px; text-transform:uppercase;
+      background:linear-gradient(135deg,rgba(0,255,231,.12),rgba(123,47,255,.12));
+      color:var(--neon); border:1px solid var(--brd2); border-radius:6px;
+      padding:.45rem .95rem; cursor:pointer; transition:all .25s;
+      display:inline-flex; align-items:center; gap:4px; white-space:nowrap;
+    }
+    .btn-neon:hover { background:linear-gradient(135deg,rgba(0,255,231,.2),rgba(123,47,255,.2)); box-shadow:var(--glow); border-color:var(--neon); }
+    .btn-ghost {
+      font-family:'Rajdhani',sans-serif; font-weight:600; font-size:.8rem;
+      letter-spacing:1px; text-transform:uppercase;
+      background:transparent; color:var(--dim); border:1px solid var(--brd);
+      border-radius:6px; padding:.42rem .8rem; cursor:pointer; transition:all .2s;
+      display:inline-flex; align-items:center; gap:4px;
+    }
+    .btn-ghost:hover { color:var(--neon3); border-color:rgba(255,45,120,.35); background:rgba(255,45,120,.06); }
+
+    /* ════════════════════════════════════════
+       PROGRESS PANELS
+    ════════════════════════════════════════ */
+    .prog-panel {
+      background:var(--panel); border:1px solid var(--brd);
+      border-radius:10px; padding:1.35rem 1.5rem;
+    }
+    .prog-label { font-family:'Space Mono',monospace; font-size:.6rem; letter-spacing:2px; text-transform:uppercase; color:var(--dim); margin-bottom:.5rem; }
+    .prog-val   { font-family:'Orbitron',monospace; font-size:1.6rem; font-weight:700; color:#fff; }
+    .progress { background:rgba(255,255,255,.04); border-radius:2px; overflow:visible; }
+    .progress-bar {
+      background: linear-gradient(90deg,var(--neon2),var(--neon));
+      border-radius:2px; position:relative;
+      transition:width 1.2s cubic-bezier(.4,0,.2,1);
+      box-shadow:0 0 10px rgba(0,255,231,.5);
+    }
+    .progress-bar::after {
+      content:''; position:absolute; right:-4px; top:50%; transform:translateY(-50%);
+      width:8px; height:8px; border-radius:50%;
+      background:var(--neon); box-shadow:0 0 8px var(--neon);
+    }
+
+    /* ════════════════════════════════════════
+       ALERTS
+    ════════════════════════════════════════ */
+    .nexus-alert {
+      border-radius:8px; font-family:'Rajdhani',sans-serif;
+      font-weight:600; font-size:.92rem; letter-spacing:.3px;
+      border:none !important; padding:.7rem 1rem;
+    }
+    .nexus-alert-ok  { background:rgba(0,255,231,.07); border-left:3px solid var(--neon) !important; color:var(--neon); }
+    .nexus-alert-err { background:rgba(255,45,120,.07); border-left:3px solid var(--neon3) !important; color:var(--neon3); }
+
+    /* ════════════════════════════════════════
+       TOAST
+    ════════════════════════════════════════ */
+    .toast {
+      background:rgba(12,20,42,.96) !important;
+      border:1px solid var(--brd2) !important;
+      border-radius:8px !important; color:var(--txt) !important;
+      box-shadow:0 8px 30px rgba(0,0,0,.6), var(--glow) !important;
+      min-width:265px;
+    }
+    .toast-header {
+      background:transparent !important;
+      border-bottom:1px solid var(--brd) !important;
+      color:var(--dim) !important;
+      font-family:'Space Mono',monospace; font-size:.6rem; letter-spacing:.8px;
+    }
+    .toast-body { font-family:'Rajdhani',sans-serif; font-weight:600; font-size:.9rem; padding:.65rem 1rem; }
+
+    /* ════════════════════════════════════════
+       PAGINATION
+    ════════════════════════════════════════ */
+    .page-link { background:var(--panel) !important; border-color:var(--brd) !important; color:var(--dim) !important; font-family:'Space Mono',monospace; font-size:.66rem; transition:all .2s; }
+    .page-link:hover { background:rgba(0,255,231,.08) !important; color:var(--neon) !important; border-color:var(--brd2) !important; }
+    .page-item.active .page-link { background:linear-gradient(135deg,var(--neon2),var(--neon)) !important; border-color:transparent !important; color:#060912 !important; font-weight:700; }
+    .page-item.disabled .page-link { background:var(--panel) !important; opacity:.35; }
+
+    /* ════════════════════════════════════════
+       MODAL & FORM
+    ════════════════════════════════════════ */
+    .modal-content {
+      background:var(--bg2) !important;
+      border:1px solid var(--brd2) !important;
+      border-radius:12px !important;
+      color:var(--txt) !important;
+      box-shadow:0 30px 80px rgba(0,0,0,.92) !important;
+    }
+    .modal-header  { border-bottom:1px solid var(--brd) !important; padding:1.35rem 1.6rem !important; }
+    .modal-footer  { border-top:1px solid var(--brd) !important; padding:1.1rem 1.6rem !important; }
+    .modal-title   { font-family:'Orbitron',monospace; font-size:.92rem; font-weight:700; color:#fff; letter-spacing:1px; }
+    .modal-title span { color:var(--neon); text-shadow:var(--glow); }
+
+    .form-lbl {
+      font-family:'Space Mono',monospace; font-size:.6rem; letter-spacing:1.4px;
+      color:var(--dim); text-transform:uppercase; margin-bottom:.36rem; display:block;
+    }
+    .form-ctrl {
+      background:rgba(255,255,255,.03) !important;
+      border:1px solid var(--brd) !important;
+      color:var(--txt) !important;
+      border-radius:6px !important;
+      font-family:'Rajdhani',sans-serif !important; font-weight:500 !important; font-size:.95rem !important;
+      transition:border-color .2s, box-shadow .2s !important;
+    }
+    .form-ctrl:focus {
+      border-color:var(--neon) !important;
+      box-shadow:0 0 0 3px rgba(0,255,231,.09) !important;
+      background:rgba(0,255,231,.015) !important; outline:none !important;
+    }
+    .form-ctrl::placeholder { color:rgba(61,85,117,.6) !important; }
+    .form-ctrl option { background:var(--bg2); color:var(--txt); }
+
+    .ig-prefix {
+      background:rgba(255,255,255,.03) !important;
+      border:1px solid var(--brd) !important; border-right:none !important;
+      color:var(--neon) !important; font-size:.82rem !important;
+      border-radius:6px 0 0 6px !important;
+    }
+
+    /* Float label */
+    .float-wrap { position:relative; }
+    .float-wrap label {
+      position:absolute; top:50%; left:12px; transform:translateY(-50%);
+      font-family:'Space Mono',monospace; font-size:.6rem; letter-spacing:1px; text-transform:uppercase;
+      color:var(--dim); pointer-events:none; transition:all .2s;
+    }
+    .float-wrap input:focus ~ label,
+    .float-wrap input:not(:placeholder-shown) ~ label,
+    .float-wrap textarea:focus ~ label,
+    .float-wrap textarea:not(:placeholder-shown) ~ label {
+      top:-9px; left:10px; font-size:.54rem;
+      background:var(--bg2); padding:0 4px; color:var(--neon); transform:none;
+    }
+    .float-wrap textarea ~ label { top:14px; transform:none; }
+
+    .form-check-input { background-color:transparent !important; border:1px solid var(--brd2) !important; border-radius:3px !important; }
+    .form-check-input:checked { background-color:var(--neon) !important; border-color:var(--neon) !important; }
+    .form-check-label { font-family:'Rajdhani',sans-serif; font-weight:600; font-size:.88rem; color:var(--txt); }
+
+    .form-range { accent-color:var(--neon); }
+    .range-hints { display:flex; justify-content:space-between; font-family:'Space Mono',monospace; font-size:.56rem; color:var(--dim); margin-top:.25rem; }
+
+    .invalid-feedback { font-family:'Space Mono',monospace !important; font-size:.57rem !important; color:var(--neon3) !important; }
+    .was-validated .form-ctrl:invalid { border-color:var(--neon3) !important; }
+    .was-validated .form-ctrl:valid   { border-color:rgba(0,255,231,.35) !important; }
+
+    /* ════════════════════════════════════════
+       ABOUT FEATURES
+    ════════════════════════════════════════ */
+    .feat-item {
+      display:flex; gap:.9rem; align-items:flex-start;
+      padding:.95rem 1rem;
+      border:1px solid var(--brd); border-radius:8px;
+      background:var(--panel); transition:border-color .2s;
+    }
+    .feat-item:hover { border-color:var(--brd2); }
+    .feat-icon {
+      width:32px; height:32px; border-radius:5px; flex-shrink:0;
+      background:rgba(0,255,231,.08); border:1px solid var(--brd2);
+      display:flex; align-items:center; justify-content:center;
+      font-size:.9rem; color:var(--neon);
+    }
+    .feat-t { font-family:'Orbitron',monospace; font-size:.68rem; font-weight:700; color:#fff; letter-spacing:.3px; margin-bottom:.18rem; }
+    .feat-d { font-size:.82rem; color:var(--dim); line-height:1.5; }
+
+    /* ════════════════════════════════════════
+       EMPTY STATE
+    ════════════════════════════════════════ */
+    .empty-state {
+      text-align:center; padding:3.5rem 1rem;
+      border:1px dashed var(--brd2); border-radius:10px;
+      background:rgba(0,255,231,.02);
+    }
+    .empty-state p { font-family:'Rajdhani',sans-serif; font-weight:600; color:var(--dim); letter-spacing:.5px; margin-top:.8rem; }
+
+    /* ════════════════════════════════════════
+       FOOTER
+    ════════════════════════════════════════ */
+    footer {
+      border-top:1px solid var(--brd); padding:1.8rem 0;
+      margin-top:3rem; background:rgba(6,9,18,.9);
+    }
+    .foot-brand { font-family:'Orbitron',monospace; font-size:1.05rem; font-weight:900; color:var(--neon); letter-spacing:3px; text-shadow:var(--glow); }
+    .foot-txt   { font-family:'Space Mono',monospace; font-size:.6rem; color:var(--dim); letter-spacing:.8px; }
+
+    /* ════════════════════════════════════════
+       ANIMATIONS
+    ════════════════════════════════════════ */
+    @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+    .fade-up { animation:fadeUp .5s ease both; }
+    .d1{animation-delay:.05s} .d2{animation-delay:.11s} .d3{animation-delay:.18s} .d4{animation-delay:.25s}
+
+    /* ════════ MISC ════════ */
+    .text-neon { color:var(--neon) !important; }
+    .popover { --bs-popover-bg:var(--bg2); --bs-popover-border-color:var(--brd2); }
+    .popover-body { color:var(--txt); font-family:'Rajdhani',sans-serif; font-size:.9rem; }
+  </style>
+</head>
+<body>
+
+<!-- ambient lights -->
+<div class="amb amb1"></div>
+<div class="amb amb2"></div>
+<div class="amb amb3"></div>
+
+<!-- ══════════ BOOT / SPINNER SCREEN ══════════ -->
+<div id="boot-screen">
+  <div class="boot-logo">NEXUS</div>
+  <div class="boot-track"><div class="boot-fill"></div></div>
+  <div class="boot-status" id="boot-msg">INITIALIZING SYSTEM...</div>
+</div>
+
+<!-- ══════════ TOAST ══════════ -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index:1200">
+  <div id="main-toast" class="toast" role="alert" aria-live="assertive">
+    <div class="toast-header">
+      <span style="color:var(--neon);font-size:.75rem;margin-right:6px">◈</span>
+      <strong class="me-auto" style="letter-spacing:1px">NEXUS</strong>
+      <small>agora</small>
+      <button type="button" class="btn-close btn-close-white ms-2" data-bs-dismiss="toast"></button>
+    </div>
+    <div class="toast-body" id="toast-msg">—</div>
+  </div>
+</div>
+
+<!-- ══════════ NAVBAR ══════════ -->
+<nav class="navbar fixed-top">
+  <div class="container-xl d-flex align-items-center gap-2">
+
+    <!-- offcanvas toggle -->
+    <button class="ham-btn me-1" data-bs-toggle="offcanvas" data-bs-target="#side-nav" aria-label="Menu">
+      <svg width="17" height="13" viewBox="0 0 17 13"><rect y="0"  width="17" height="2" rx="1"/><rect y="5.5" width="12" height="2" rx="1"/><rect y="11" width="17" height="2" rx="1"/></svg>
+    </button>
+
+    <a href="#home" class="brand me-auto">NEX<b>US</b></a>
+
+    <!-- desktop nav links (scrollspy target) -->
+    <div class="d-none d-lg-flex align-items-center gap-1 me-3" id="main-nav">
+      <a href="#home"     class="nav-pill">Início</a>
+      <a href="#overview" class="nav-pill">Visão Geral</a>
+      <a href="#courses"  class="nav-pill">Cursos</a>
+      <a href="#progress" class="nav-pill">Progresso</a>
+      <a href="#about"    class="nav-pill">Sobre</a>
+    </div>
+
+    <span class="badge-online d-none d-md-inline">● ONLINE</span>
+
+    <!-- MAIN "Adicionar Curso" button with popover -->
+    <button class="btn-main ms-2"
+            id="btn-add-nav"
+            data-bs-toggle="modal"
+            data-bs-target="#modal-add"
+            data-bs-trigger-popover="hover focus"
+            title="Adicione um novo curso ao catálogo NEXUS">
+      <svg width="11" height="11" viewBox="0 0 11 11" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="5.5" y1="1" x2="5.5" y2="10"/><line x1="1" y1="5.5" x2="10" y2="5.5"/></svg>
+      Adicionar Curso
+    </button>
+  </div>
+</nav>
+
+<!-- ══════════ OFFCANVAS ══════════ -->
+<div class="offcanvas offcanvas-start" tabindex="-1" id="side-nav">
+  <div class="offcanvas-header">
+    <span class="brand">NEX<b>US</b></span>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+  </div>
+  <div class="offcanvas-body d-flex flex-column">
+
+    <div class="oc-group-lbl">Navegação</div>
+    <a href="#home"     class="oc-nav-link" data-bs-dismiss="offcanvas"><span class="oc-nav-icon">⌂</span>Início</a>
+    <a href="#overview" class="oc-nav-link" data-bs-dismiss="offcanvas"><span class="oc-nav-icon">◈</span>Visão Geral</a>
+    <a href="#courses"  class="oc-nav-link" data-bs-dismiss="offcanvas"><span class="oc-nav-icon">▤</span>Cursos</a>
+    <a href="#progress" class="oc-nav-link" data-bs-dismiss="offcanvas"><span class="oc-nav-icon">▲</span>Progresso</a>
+    <a href="#about"    class="oc-nav-link" data-bs-dismiss="offcanvas"><span class="oc-nav-icon">◉</span>Sobre</a>
+
+    <div class="oc-group-lbl" style="margin-top:.5rem">Ações</div>
+    <a href="#" class="oc-nav-link" data-bs-toggle="modal" data-bs-target="#modal-add" data-bs-dismiss="offcanvas">
+      <span class="oc-nav-icon">＋</span>Adicionar Curso
+    </a>
+    <a href="#" class="oc-nav-link"><span class="oc-nav-icon">⚙</span>Configurações</a>
+
+    <div class="oc-footer mt-auto">
+      NEXUS v2.0 · Bootstrap 5.3<br>
+      <span style="color:var(--neon)">● SISTEMA ATIVO</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ MAIN ══════════ -->
+<main class="container-xl py-4">
+
+  <!-- ALERT ZONE -->
+  <div id="alert-zone" class="mb-3"></div>
+
+  <!-- ╔══════════════════════════════════╗
+       ║  SEC 1 · INÍCIO · CAROUSEL      ║
+       ╚══════════════════════════════════╝ -->
+  <section id="home" class="mb-5">
+    <div id="hero-carousel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="5000">
+
+      <div class="carousel-indicators">
+        <button type="button" data-bs-target="#hero-carousel" data-bs-slide-to="0" class="active"></button>
+        <button type="button" data-bs-target="#hero-carousel" data-bs-slide-to="1"></button>
+        <button type="button" data-bs-target="#hero-carousel" data-bs-slide-to="2"></button>
+        <button type="button" data-bs-target="#hero-carousel" data-bs-slide-to="3"></button>
+      </div>
+
+      <div class="carousel-inner">
+
+        <!-- SLIDE 1 -->
+        <div class="carousel-item active">
+          <div class="slide-wrap sw-1">
+            <div class="slide-mesh"></div>
+            <div class="slide-glow sg-1"></div>
+            <!-- decorative SVG art -->
+            <div class="slide-art">
+              <svg width="260" height="260" viewBox="0 0 260 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="130" cy="130" r="120" stroke="#7b2fff" stroke-width="1" opacity=".4"/>
+                <circle cx="130" cy="130" r="80"  stroke="#00ffe7" stroke-width=".8" opacity=".3"/>
+                <circle cx="130" cy="130" r="40"  fill="rgba(123,47,255,.18)" stroke="#7b2fff" stroke-width="1.2"/>
+                <text x="95"  y="120" fill="#00ffe7" font-family="monospace" font-size="13" opacity=".8">&lt;React</text>
+                <text x="98"  y="138" fill="#00ffe7" font-family="monospace" font-size="13" opacity=".8"> 19/&gt;</text>
+                <line x1="130" y1="10"  x2="130" y2="90"  stroke="#7b2fff" stroke-width=".8" opacity=".5"/>
+                <line x1="130" y1="170" x2="130" y2="250" stroke="#7b2fff" stroke-width=".8" opacity=".5"/>
+                <line x1="10"  y1="130" x2="90"  y2="130" stroke="#00ffe7" stroke-width=".8" opacity=".5"/>
+                <line x1="170" y1="130" x2="250" y2="130" stroke="#00ffe7" stroke-width=".8" opacity=".5"/>
+                <circle cx="130" cy="10"  r="4" fill="#7b2fff"/>
+                <circle cx="130" cy="250" r="4" fill="#7b2fff"/>
+                <circle cx="10"  cy="130" r="4" fill="#00ffe7"/>
+                <circle cx="250" cy="130" r="4" fill="#00ffe7"/>
+              </svg>
+            </div>
+            <!-- text -->
+            <div class="slide-content">
+              <div class="hero-eyebrow">// destaque da semana</div>
+              <h2 class="hero-title">Full-Stack Dev<br>React 19 + Node</h2>
+              <p class="hero-sub">Do zero ao produto em produção. React 19, Node.js, PostgreSQL e deploy em cloud.</p>
+              <button class="btn-main" data-bs-toggle="modal" data-bs-target="#modal-add">
+                <svg width="11" height="11" viewBox="0 0 11 11" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="5.5" y1="1" x2="5.5" y2="10"/><line x1="1" y1="5.5" x2="10" y2="5.5"/></svg>
+                Adicionar ao Painel
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SLIDE 2 -->
+        <div class="carousel-item">
+          <div class="slide-wrap sw-2">
+            <div class="slide-mesh"></div>
+            <div class="slide-glow sg-2"></div>
+            <div class="slide-art">
+              <svg width="260" height="260" viewBox="0 0 260 260" fill="none">
+                <!-- neural net nodes -->
+                <circle cx="60"  cy="80"  r="10" fill="#00ffe7" opacity=".7"/>
+                <circle cx="60"  cy="130" r="10" fill="#00ffe7" opacity=".7"/>
+                <circle cx="60"  cy="180" r="10" fill="#00ffe7" opacity=".7"/>
+                <circle cx="130" cy="60"  r="10" fill="#7b2fff" opacity=".7"/>
+                <circle cx="130" cy="105" r="10" fill="#7b2fff" opacity=".7"/>
+                <circle cx="130" cy="155" r="10" fill="#7b2fff" opacity=".7"/>
+                <circle cx="130" cy="200" r="10" fill="#7b2fff" opacity=".7"/>
+                <circle cx="200" cy="105" r="10" fill="#00ffe7" opacity=".7"/>
+                <circle cx="200" cy="155" r="10" fill="#00ffe7" opacity=".7"/>
+                <!-- connections -->
+                <g stroke="rgba(0,255,231,.3)" stroke-width="1">
+                  <line x1="60" y1="80"  x2="130" y2="60"/><line x1="60" y1="80"  x2="130" y2="105"/>
+                  <line x1="60" y1="130" x2="130" y2="105"/><line x1="60" y1="130" x2="130" y2="155"/>
+                  <line x1="60" y1="180" x2="130" y2="155"/><line x1="60" y1="180" x2="130" y2="200"/>
+                  <line x1="130" y1="60"  x2="200" y2="105"/><line x1="130" y1="105" x2="200" y2="105"/>
+                  <line x1="130" y1="105" x2="200" y2="155"/><line x1="130" y1="155" x2="200" y2="105"/>
+                  <line x1="130" y1="155" x2="200" y2="155"/><line x1="130" y1="200" x2="200" y2="155"/>
+                </g>
+                <text x="55" y="240" fill="#00ffe7" font-family="monospace" font-size="11" opacity=".7">Neural Network</text>
+              </svg>
+            </div>
+            <div class="slide-content">
+              <div class="hero-eyebrow">// inteligência artificial</div>
+              <h2 class="hero-title">Machine Learning<br>&amp; Deep Learning</h2>
+              <p class="hero-sub">PyTorch, redes neurais, NLP e visão computacional com projetos reais de mercado.</p>
+              <button class="btn-main" data-bs-toggle="modal" data-bs-target="#modal-add">
+                <svg width="11" height="11" viewBox="0 0 11 11" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="5.5" y1="1" x2="5.5" y2="10"/><line x1="1" y1="5.5" x2="10" y2="5.5"/></svg>
+                Adicionar ao Painel
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SLIDE 3 -->
+        <div class="carousel-item">
+          <div class="slide-wrap sw-3">
+            <div class="slide-mesh"></div>
+            <div class="slide-glow sg-3"></div>
+            <div class="slide-art">
+              <svg width="240" height="220" viewBox="0 0 240 220" fill="none">
+                <!-- docker container-ish icon -->
+                <rect x="30"  y="80"  width="180" height="100" rx="6" stroke="rgba(0,255,200,.7)" stroke-width="1.5" fill="rgba(0,255,200,.04)"/>
+                <rect x="50"  y="100" width="45"  height="30"  rx="3" stroke="rgba(0,255,200,.5)" stroke-width="1" fill="rgba(0,255,200,.06)"/>
+                <rect x="107" y="100" width="45"  height="30"  rx="3" stroke="rgba(0,255,200,.5)" stroke-width="1" fill="rgba(0,255,200,.06)"/>
+                <rect x="164" y="100" width="30"  height="30"  rx="3" stroke="rgba(0,255,200,.5)" stroke-width="1" fill="rgba(0,255,200,.06)"/>
+                <rect x="50"  y="140" width="144" height="25"  rx="3" stroke="rgba(0,255,200,.4)" stroke-width="1" fill="rgba(0,255,200,.04)"/>
+                <!-- pipes above -->
+                <line x1="80"  y1="55" x2="80"  y2="80" stroke="rgba(0,255,200,.5)" stroke-width="1.5"/>
+                <line x1="130" y1="40" x2="130" y2="80" stroke="rgba(0,255,200,.5)" stroke-width="1.5"/>
+                <line x1="180" y1="55" x2="180" y2="80" stroke="rgba(0,255,200,.5)" stroke-width="1.5"/>
+                <circle cx="80"  cy="50" r="5" fill="rgba(0,255,200,.6)"/>
+                <circle cx="130" cy="35" r="5" fill="rgba(0,255,200,.6)"/>
+                <circle cx="180" cy="50" r="5" fill="rgba(0,255,200,.6)"/>
+                <text x="40" y="205" fill="rgba(0,255,200,.7)" font-family="monospace" font-size="11">Docker · Kubernetes</text>
+              </svg>
+            </div>
+            <div class="slide-content">
+              <div class="hero-eyebrow">// infraestrutura &amp; devops</div>
+              <h2 class="hero-title">Docker &amp; Kubernetes<br>na Prática</h2>
+              <p class="hero-sub">Containerização, orquestração, CI/CD com GitHub Actions e monitoramento com Grafana.</p>
+              <button class="btn-main" data-bs-toggle="modal" data-bs-target="#modal-add">
+                <svg width="11" height="11" viewBox="0 0 11 11" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="5.5" y1="1" x2="5.5" y2="10"/><line x1="1" y1="5.5" x2="10" y2="5.5"/></svg>
+                Adicionar ao Painel
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SLIDE 4 -->
+        <div class="carousel-item">
+          <div class="slide-wrap sw-4">
+            <div class="slide-mesh"></div>
+            <div class="slide-glow sg-4"></div>
+            <div class="slide-art">
+              <svg width="220" height="240" viewBox="0 0 220 240" fill="none">
+                <path d="M110 20 L180 55 L180 130 Q180 185 110 210 Q40 185 40 130 L40 55 Z"
+                      fill="rgba(255,45,120,.07)" stroke="rgba(255,45,120,.7)" stroke-width="1.5"/>
+                <path d="M110 50 L155 72 L155 120 Q155 158 110 175 Q65 158 65 120 L65 72 Z"
+                      fill="rgba(255,45,120,.05)" stroke="rgba(255,45,120,.45)" stroke-width="1"/>
+                <!-- checkmark -->
+                <path d="M88 115 L103 130 L135 98" stroke="rgba(255,45,120,.9)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                <text x="50" y="215" fill="rgba(255,45,120,.7)" font-family="monospace" font-size="11">Cybersecurity · Pentest</text>
+              </svg>
+            </div>
+            <div class="slide-content">
+              <div class="hero-eyebrow">// segurança digital</div>
+              <h2 class="hero-title">Cybersecurity<br>&amp; Ethical Hacking</h2>
+              <p class="hero-sub">Pentest, OWASP Top 10, Kali Linux, Burp Suite e análise de vulnerabilidades.</p>
+              <button class="btn-main" data-bs-toggle="modal" data-bs-target="#modal-add">
+                <svg width="11" height="11" viewBox="0 0 11 11" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="5.5" y1="1" x2="5.5" y2="10"/><line x1="1" y1="5.5" x2="10" y2="5.5"/></svg>
+                Adicionar ao Painel
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /.carousel-inner -->
+
+      <button class="carousel-control-prev" type="button" data-bs-target="#hero-carousel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon"></span>
+      </button>
+      <button class="carousel-control-next" type="button" data-bs-target="#hero-carousel" data-bs-slide="next">
+        <span class="carousel-control-next-icon"></span>
+      </button>
+    </div>
+  </section><!-- /home -->
+
+  <!-- ╔══════════════════════════════════╗
+       ║  SEC 2 · VISÃO GERAL · STATS    ║
+       ╚══════════════════════════════════╝ -->
+  <section id="overview" class="mb-5">
+    <div class="sec-head">
+      <div>
+        <div class="sec-tag">// 01 — visão geral</div>
+        <h2 class="sec-title">Métricas do <em>Sistema</em></h2>
+      </div>
+      <div class="sec-rule"></div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-6 col-lg-3 fade-up d1">
+        <div class="stat-card">
+          <div class="stat-icon">▤</div>
+          <div class="stat-val" id="stat-total">0</div>
+          <div class="stat-label">Cursos Ativos</div>
+          <div class="stat-delta">↑ +2 esta semana</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3 fade-up d2">
+        <div class="stat-card">
+          <div class="stat-icon">◎</div>
+          <div class="stat-val">3.847</div>
+          <div class="stat-label">Devs Treinados</div>
+          <div class="stat-delta">↑ +127 este mês</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3 fade-up d3">
+        <div class="stat-card">
+          <div class="stat-icon">◈</div>
+          <div class="stat-val">99.8%</div>
+          <div class="stat-label">Uptime</div>
+          <div class="stat-delta">✓ Todos serviços ok</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3 fade-up d4">
+        <div class="stat-card">
+          <div class="stat-icon">★</div>
+          <div class="stat-val">4.97</div>
+          <div class="stat-label">Rating Médio</div>
+          <div class="stat-delta">♥ Top plataforma 2025</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ╔══════════════════════════════════╗
+       ║  SEC 3 · CURSOS                 ║
+       ╚══════════════════════════════════╝ -->
+  <section id="courses" class="mb-5">
+    <div class="sec-head">
+      <div>
+        <div class="sec-tag">// 02 — catálogo</div>
+        <h2 class="sec-title">Cursos <em>Cadastrados</em></h2>
+      </div>
+      <div class="sec-rule"></div>
+    </div>
+
+    <!-- FILTER TOOLBAR (dropdown + filter buttons) -->
+    <div class="filter-bar">
+      <span class="filter-bar-label">FILTRAR:</span>
+      <button class="fbtn active" data-filter="Todos">TODOS</button>
+      <button class="fbtn" data-filter="Front-End">FRONT-END</button>
+      <button class="fbtn" data-filter="Back-End">BACK-END</button>
+      <button class="fbtn" data-filter="DevOps">DEVOPS</button>
+      <button class="fbtn" data-filter="IA &amp; ML">IA &amp; ML</button>
+      <button class="fbtn" data-filter="Segurança">SEGURANÇA</button>
+      <div class="filter-sep d-none d-md-block"></div>
+
+      <!-- DROPDOWN (Bootstrap Dropdown component) -->
+      <div class="dropdown">
+        <button class="fbtn dropdown-toggle" data-bs-toggle="dropdown">⚙ MAIS</button>
+        <ul class="dropdown-menu">
+          <li><div class="dd-hdr">Ordenar por</div></li>
+          <li><a class="dd-item" href="#" onclick="sortCourses('az')">↓ Nome A–Z</a></li>
+          <li><a class="dd-item" href="#" onclick="sortCourses('za')">↑ Nome Z–A</a></li>
+          <li><a class="dd-item" href="#" onclick="sortCourses('h')">◷ Maior Carga</a></li>
+          <li><div class="dd-div"></div></li>
+          <li><a class="dd-item" href="#" data-filter="Outro">▤ Outros</a></li>
+        </ul>
+      </div>
+
+      <div class="ms-auto">
+        <!-- Adicionar Curso button with Popover -->
+        <button class="btn-neon"
+                id="btn-add-courses"
+                data-bs-toggle="modal"
+                data-bs-target="#modal-add"
+                title="Cadastre um novo curso tecnológico">
+          + Novo Curso
+        </button>
+      </div>
+    </div>
+
+    <!-- CARDS GRID -->
+    <div class="row g-4" id="courses-grid"></div>
+
+    <!-- EMPTY STATE -->
+    <div id="empty-state" class="empty-state mt-2" style="display:none">
+      <div style="font-size:2.2rem">⊘</div>
+      <p>NENHUM CURSO NESTA CATEGORIA.</p>
+      <button class="btn-neon mt-2" data-bs-toggle="modal" data-bs-target="#modal-add">+ Adicionar Curso</button>
+    </div>
+
+    <!-- PAGINATION -->
+    <div class="d-flex justify-content-center mt-4">
+      <nav id="pg-nav" style="display:none">
+        <ul class="pagination gap-1" id="pg-list"></ul>
+      </nav>
+    </div>
+  </section>
+
+  <!-- ╔══════════════════════════════════╗
+       ║  SEC 4 · PROGRESSO              ║
+       ╚══════════════════════════════════╝ -->
+  <section id="progress" class="mb-5">
+    <div class="sec-head">
+      <div>
+        <div class="sec-tag">// 03 — analytics</div>
+        <h2 class="sec-title">Progresso do <em>Catálogo</em></h2>
+      </div>
+      <div class="sec-rule"></div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-lg-8">
+        <div class="prog-panel">
+          <div class="prog-label">Capacidade utilizada</div>
+          <div class="d-flex align-items-end gap-3 mb-3">
+            <div class="prog-val" id="prog-pct">0%</div>
+            <div style="font-family:'Space Mono',monospace;font-size:.6rem;color:var(--dim);padding-bottom:3px" id="prog-det">0 / 20 cursos</div>
+          </div>
+          <div class="progress" style="height:6px">
+            <div class="progress-bar" id="main-bar" style="width:0%" role="progressbar"></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="prog-panel h-100 d-flex flex-column justify-content-between gap-3">
+          <div>
+            <div class="prog-label mb-1">Front-End &amp; Back-End</div>
+            <div class="progress" style="height:4px"><div class="progress-bar" id="bar-fe" style="width:0%"></div></div>
+            <div class="d-flex justify-content-between mt-1" style="font-family:'Space Mono',monospace;font-size:.55rem;color:var(--dim)">
+              <span>FE / BE</span><span id="pct-fe">0%</span>
+            </div>
+          </div>
+          <div>
+            <div class="prog-label mb-1">DevOps &amp; Infra</div>
+            <div class="progress" style="height:4px"><div class="progress-bar" id="bar-do" style="width:0%;background:linear-gradient(90deg,var(--neon2),#b07cff)"></div></div>
+            <div class="d-flex justify-content-between mt-1" style="font-family:'Space Mono',monospace;font-size:.55rem;color:var(--dim)">
+              <span>DevOps</span><span id="pct-do">0%</span>
+            </div>
+          </div>
+          <div>
+            <div class="prog-label mb-1">IA, ML &amp; Segurança</div>
+            <div class="progress" style="height:4px"><div class="progress-bar" id="bar-ai" style="width:0%;background:linear-gradient(90deg,var(--neon3),#ff8cb0)"></div></div>
+            <div class="d-flex justify-content-between mt-1" style="font-family:'Space Mono',monospace;font-size:.55rem;color:var(--dim)">
+              <span>IA &amp; Seg.</span><span id="pct-ai">0%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ╔══════════════════════════════════╗
+       ║  SEC 5 · SOBRE                  ║
+       ╚══════════════════════════════════╝ -->
+  <section id="about" class="mb-5">
+    <div class="sec-head">
+      <div>
+        <div class="sec-tag">// 04 — sistema</div>
+        <h2 class="sec-title">Sobre o <em>NEXUS</em></h2>
+      </div>
+      <div class="sec-rule"></div>
+    </div>
+    <div class="row g-3">
+      <div class="col-md-6 col-lg-4"><div class="feat-item"><div class="feat-icon">⊞</div><div><div class="feat-t">Bootstrap 5.3</div><div class="feat-d">Navbar, Offcanvas, Modal, Cards, Collapse, Carousel, Alerts, Toasts, Progress, Dropdown, Pagination, Popovers e Scrollspy.</div></div></div></div>
+      <div class="col-md-6 col-lg-4"><div class="feat-item"><div class="feat-icon">▦</div><div><div class="feat-t">Grid Responsivo</div><div class="feat-d">Layout 100% responsivo com Container e Grid System do Bootstrap em todos os breakpoints.</div></div></div></div>
+      <div class="col-md-6 col-lg-4"><div class="feat-item"><div class="feat-icon">✎</div><div><div class="feat-t">Formulários Avançados</div><div class="feat-d">Input Groups, Float Labels, Range, Checkboxes, Select e validação nativa Bootstrap.</div></div></div></div>
+      <div class="col-md-6 col-lg-4"><div class="feat-item"><div class="feat-icon">⚡</div><div><div class="feat-t">JavaScript Vanilla</div><div class="feat-d">CRUD completo, filtros, ordenação, paginação e estado em memória — zero frameworks externos.</div></div></div></div>
+      <div class="col-md-6 col-lg-4"><div class="feat-item"><div class="feat-icon">◉</div><div><div class="feat-t">Dark Futurista</div><div class="feat-d">CSS Variables, efeitos neon, grid animado, scanlines, tipografia Orbitron + Space Mono.</div></div></div></div>
+      <div class="col-md-6 col-lg-4"><div class="feat-item"><div class="feat-icon">◫</div><div><div class="feat-t">Mobile First</div><div class="feat-d">Offcanvas para mobile, layout adaptativo e todos os componentes otimizados para telas pequenas.</div></div></div></div>
+    </div>
+  </section>
+
+</main><!-- /main -->
+
+<!-- ══════════ FOOTER ══════════ -->
+<footer>
+  <div class="container-xl d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <span class="foot-brand">NEXUS</span>
+    <span class="foot-txt">PLATAFORMA DE CURSOS TECH · BOOTSTRAP 5.3 · 2025</span>
+    <span class="foot-txt"><span style="color:var(--neon)">●</span> TODOS OS SISTEMAS OPERACIONAIS</span>
+  </div>
+</footer>
+
+<!-- ══════════ MODAL — ADICIONAR CURSO ══════════ -->
+<div class="modal fade" id="modal-add" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title"><span>//</span> REGISTRAR NOVO CURSO</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body p-4">
+        <form id="course-form" novalidate>
+
+          <!-- INPUT GROUP: título -->
+          <div class="mb-4">
+            <label class="form-lbl">Título do Curso *</label>
+            <div class="input-group">
+              <span class="input-group-text ig-prefix">&gt;_</span>
+              <input type="text" class="form-control form-ctrl" id="f-title"
+                placeholder="Ex: Vue.js 3 — do Zero ao Deploy" required minlength="5">
+              <div class="invalid-feedback">Mínimo 5 caracteres.</div>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-4">
+            <!-- FLOAT LABEL: instrutor -->
+            <div class="col-md-6">
+              <label class="form-lbl">Instrutor *</label>
+              <div class="float-wrap">
+                <input type="text" class="form-control form-ctrl" id="f-inst" placeholder=" " required>
+                <label>Nome do instrutor</label>
+                <div class="invalid-feedback">Campo obrigatório.</div>
+              </div>
+            </div>
+            <!-- SELECT: categoria -->
+            <div class="col-md-6">
+              <label class="form-lbl">Categoria *</label>
+              <select class="form-select form-ctrl" id="f-cat" required>
+                <option value="">— Selecione —</option>
+                <option>Front-End</option>
+                <option>Back-End</option>
+                <option>DevOps</option>
+                <option>IA &amp; ML</option>
+                <option>Segurança</option>
+                <option>Outro</option>
+              </select>
+              <div class="invalid-feedback">Selecione uma categoria.</div>
+            </div>
+          </div>
+
+          <!-- FLOAT LABEL: descrição -->
+          <div class="mb-4">
+            <label class="form-lbl">Descrição *</label>
+            <div class="float-wrap">
+              <textarea class="form-control form-ctrl" id="f-desc" rows="3"
+                placeholder=" " required minlength="15" style="resize:none"></textarea>
+              <label style="top:14px">Descreva o conteúdo do curso...</label>
+              <div class="invalid-feedback">Mínimo 15 caracteres.</div>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-4">
+            <!-- INPUT GROUP: horas -->
+            <div class="col-md-6">
+              <label class="form-lbl">Carga Horária *</label>
+              <div class="input-group">
+                <input type="number" class="form-control form-ctrl" id="f-hours"
+                  placeholder="40" min="1" max="999" required>
+                <span class="input-group-text ig-prefix" style="border-left:none;border-right:1px solid var(--brd)">h</span>
+                <div class="invalid-feedback">Informe a carga horária.</div>
+              </div>
+            </div>
+            <!-- INPUT GROUP: tecnologia -->
+            <div class="col-md-6">
+              <label class="form-lbl">Tecnologia Principal</label>
+              <div class="input-group">
+                <span class="input-group-text ig-prefix">#</span>
+                <input type="text" class="form-control form-ctrl" id="f-tech"
+                  placeholder="React, Python, Docker…">
+              </div>
+            </div>
+          </div>
+
+          <!-- RANGE: nível -->
+          <div class="mb-4">
+            <label class="form-lbl">
+              Nível de Dificuldade —
+              <span style="color:var(--neon);font-size:.68rem" id="nivel-lbl">INTERMEDIÁRIO</span>
+            </label>
+            <input type="range" class="form-range" id="f-level" min="1" max="3" value="2">
+            <div class="range-hints"><span>Iniciante</span><span>Intermediário</span><span>Avançado</span></div>
+          </div>
+
+          <!-- CHECKBOXES: recursos -->
+          <div class="mb-2">
+            <label class="form-lbl">Recursos Inclusos</label>
+            <div class="row g-2 mt-1">
+              <div class="col-6 col-md-3">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="f-cert" checked>
+                  <label class="form-check-label" for="f-cert">✓ Certificado</label>
+                </div>
+              </div>
+              <div class="col-6 col-md-3">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="f-video" checked>
+                  <label class="form-check-label" for="f-video">▶ Videoaulas</label>
+                </div>
+              </div>
+              <div class="col-6 col-md-3">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="f-code">
+                  <label class="form-check-label" for="f-code">&lt;/&gt; Código</label>
+                </div>
+              </div>
+              <div class="col-6 col-md-3">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="f-live">
+                  <label class="form-check-label" for="f-live">◉ Lives</label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </form>
+      </div>
+
+      <div class="modal-footer gap-2">
+        <button type="button" class="btn-ghost" data-bs-dismiss="modal">✕ Cancelar</button>
+        <button type="button" class="btn-main" id="btn-save">
+          <span class="spinner-border spinner-border-sm me-1" id="save-spinner" style="display:none" role="status"></span>
+          ✓ Salvar Curso
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+/* ══════════════════════════════════════════
+   DATA
+══════════════════════════════════════════ */
+const LEVELS     = ['','Iniciante','Intermediário','Avançado'];
+const LEVEL_CLS  = ['','lvl-ini','lvl-int','lvl-adv'];
+const LEVEL_LBL  = ['','INICIANTE','INTERMEDIÁRIO','AVANÇADO'];
+
+const THUMB_CLS = {
+  'Front-End':'thumb-fe1','Back-End':'thumb-be','DevOps':'thumb-dv',
+  'IA & ML':'thumb-ai','Segurança':'thumb-sec','Outro':'thumb-ot'
+};
+const THUMB_ART = {
+  'Front-End':`<svg width="110" height="110" viewBox="0 0 110 110" fill="none"><text x="5"  y="38" fill="#7b2fff" font-family="monospace" font-size="14" opacity=".75">&lt;div&gt;</text><text x="18" y="58" fill="#00ffe7" font-family="monospace" font-size="12" opacity=".7">&lt;App/&gt;</text><text x="5"  y="78" fill="#7b2fff" font-family="monospace" font-size="14" opacity=".75">&lt;/div&gt;</text></svg>`,
+  'Back-End':`<svg width="110" height="110" viewBox="0 0 110 110" fill="none"><rect x="10" y="20" width="90" height="14" rx="3" fill="rgba(0,255,231,.12)" stroke="#00ffe7" stroke-width="1"/><rect x="10" y="44" width="65" height="14" rx="3" fill="rgba(0,255,231,.08)" stroke="#00ffe7" stroke-width="1"/><rect x="10" y="68" width="78" height="14" rx="3" fill="rgba(0,255,231,.06)" stroke="#00ffe7" stroke-width="1"/><text x="10" y="102" fill="#00ffe7" font-family="monospace" font-size="9" opacity=".6">node · express · sql</text></svg>`,
+  'DevOps':`<svg width="110" height="110" viewBox="0 0 110 110" fill="none"><rect x="10" y="35" width="90" height="55" rx="5" fill="rgba(255,140,0,.06)" stroke="rgba(255,140,0,.6)" stroke-width="1.2"/><rect x="20" y="48" width="22" height="16" rx="2" fill="rgba(255,140,0,.1)" stroke="rgba(255,140,0,.5)" stroke-width="1"/><rect x="50" y="48" width="22" height="16" rx="2" fill="rgba(255,140,0,.1)" stroke="rgba(255,140,0,.5)" stroke-width="1"/><rect x="80" y="48" width="14" height="16" rx="2" fill="rgba(255,140,0,.1)" stroke="rgba(255,140,0,.5)" stroke-width="1"/><rect x="20" y="70" width="74" height="12" rx="2" fill="rgba(255,140,0,.07)" stroke="rgba(255,140,0,.4)" stroke-width="1"/><line x1="31" y1="35" x2="31" y2="20" stroke="rgba(255,140,0,.5)" stroke-width="1.2"/><line x1="61" y1="35" x2="61" y2="12" stroke="rgba(255,140,0,.5)" stroke-width="1.2"/><circle cx="31" cy="18" r="4" fill="rgba(255,140,0,.7)"/><circle cx="61" cy="10" r="4" fill="rgba(255,140,0,.7)"/></svg>`,
+  'IA & ML':`<svg width="110" height="110" viewBox="0 0 110 110" fill="none"><circle cx="55" cy="55" r="12" fill="rgba(123,47,255,.25)" stroke="#7b2fff" stroke-width="1.5"/><g stroke="#7b2fff" stroke-width="1" opacity=".65"><line x1="55" y1="10" x2="55" y2="43"/><line x1="55" y1="67" x2="55" y2="100"/><line x1="10" y1="55" x2="43" y2="55"/><line x1="67" y1="55" x2="100" y2="55"/><line x1="24" y1="24" x2="47" y2="47"/><line x1="63" y1="63" x2="86" y2="86"/><line x1="86" y1="24" x2="63" y2="47"/><line x1="47" y1="63" x2="24" y2="86"/></g><circle cx="55" cy="10" r="5" fill="#7b2fff"/><circle cx="55" cy="100" r="5" fill="#7b2fff"/><circle cx="10" cy="55" r="5" fill="#00ffe7"/><circle cx="100" cy="55" r="5" fill="#00ffe7"/></svg>`,
+  'Segurança':`<svg width="110" height="110" viewBox="0 0 110 110" fill="none"><path d="M55 8 L92 26 L92 62 Q92 85 55 100 Q18 85 18 62 L18 26 Z" fill="rgba(255,45,120,.07)" stroke="rgba(255,45,120,.7)" stroke-width="1.5"/><path d="M42 55 L52 65 L70 45" stroke="rgba(255,45,120,.9)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  'Outro':`<svg width="110" height="110" viewBox="0 0 110 110" fill="none"><circle cx="55" cy="55" r="40" fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.2)" stroke-width="1"/><text x="42" y="62" fill="rgba(255,255,255,.4)" font-family="monospace" font-size="22">?</text></svg>`
+};
+
+let db = [
+  {id:1, t:'React 19 + TypeScript',     i:'Rodrigo Manguinho', c:'Front-End', h:72, d:'Hooks avançados, Suspense, Server Components, Zustand e testes com Vitest. Apps escaláveis do zero ao deploy.',          n:3, cert:true,  vid:true,  code:true,  live:false, tech:'React'},
+  {id:2, t:'Node.js APIs RESTful',       i:'Diego Fernandes',   c:'Back-End',  h:56, d:'Express, Fastify, JWT, upload de arquivos, documentação com Swagger e deploy no Railway.',                                 n:2, cert:true,  vid:true,  code:false, live:true,  tech:'Node.js'},
+  {id:3, t:'Python para Machine Learning',i:'Yann Silva',        c:'IA & ML',   h:88, d:'Scikit-Learn, PyTorch, regressão, classificação, redes neurais e deploy de modelos com FastAPI.',                         n:3, cert:false, vid:true,  code:true,  live:false, tech:'Python'},
+  {id:4, t:'Docker & Kubernetes',        i:'Lucas Fernandes',   c:'DevOps',    h:40, d:'Containerização, orquestração, CI/CD com GitHub Actions, Helm Charts e monitoramento com Grafana.',                       n:2, cert:true,  vid:true,  code:true,  live:false, tech:'Docker'},
+  {id:5, t:'Cybersecurity & Pentest',    i:'Renata Hacker',     c:'Segurança', h:64, d:'OWASP Top 10, Kali Linux, Burp Suite, análise de vulnerabilidades e relatórios de pentest profissional.',                 n:3, cert:true,  vid:false, code:true,  live:true,  tech:'Kali'},
+  {id:6, t:'Vue.js 3 do Zero ao Deploy', i:'Ana Luiza Devs',    c:'Front-End', h:48, d:'Composition API, Pinia, Vue Router, Nuxt 3, testes com Cypress e deploy na Vercel.',                                     n:1, cert:true,  vid:true,  code:false, live:false, tech:'Vue.js'},
+];
+let nextId = 7;
+let activeFilter = 'Todos';
+let currentPage  = 1;
+const PER_PAGE   = 6;
+
+/* ══════════════════════════════════════════
+   BOOT SCREEN
+══════════════════════════════════════════ */
+const bootSteps = ['CARREGANDO MÓDULOS...','CONECTANDO AO SERVIDOR...','SINCRONIZANDO DADOS...','SISTEMA PRONTO.'];
+let bootIdx = 0;
+const bootEl = document.getElementById('boot-msg');
+const bootTimer = setInterval(() => {
+  bootIdx++;
+  if (bootIdx < bootSteps.length) bootEl.textContent = bootSteps[bootIdx];
+}, 430);
+
+window.addEventListener('load', () => {
+  clearInterval(bootTimer);
+  setTimeout(() => {
+    const bs = document.getElementById('boot-screen');
+    bs.style.opacity = '0';
+    setTimeout(() => { bs.remove(); renderAll(); initScrollSpy(); }, 600);
+  }, 1950);
+});
+
+/* ══════════════════════════════════════════
+   RENDER ALL
+══════════════════════════════════════════ */
+function renderAll() {
+  renderGrid();
+  document.getElementById('stat-total').textContent = db.length;
+  updateProgress();
+}
+
+function filteredDb() {
+  return activeFilter === 'Todos' ? db : db.filter(c => c.c === activeFilter);
+}
+
+/* ── CARD GRID ── */
+function renderGrid() {
+  const grid   = document.getElementById('courses-grid');
+  const empty  = document.getElementById('empty-state');
+  const pgNav  = document.getElementById('pg-nav');
+  const list   = filteredDb();
+  const total  = Math.ceil(list.length / PER_PAGE);
+  if (currentPage > total && total > 0) currentPage = total;
+  const slice  = list.slice((currentPage - 1) * PER_PAGE, currentPage * PER_PAGE);
+
+  grid.innerHTML = '';
+  empty.style.display  = list.length ? 'none' : 'block';
+  pgNav.style.display  = total > 1   ? 'block' : 'none';
+
+  slice.forEach((c, i) => {
+    const col = document.createElement('div');
+    col.className = 'col-sm-6 col-xl-4 fade-up';
+    col.style.animationDelay = (i * 0.07) + 's';
+    const thumbCls = THUMB_CLS[c.c] || 'thumb-ot';
+    const art      = THUMB_ART[c.c] || THUMB_ART['Outro'];
+    col.innerHTML = `
+      <div class="course-card">
+        <div class="course-thumb ${thumbCls}">
+          <div class="thumb-art">${art}</div>
+          <span class="cat-pill">${c.c}</span>
+          <span class="lvl-pill ${LEVEL_CLS[c.n]}">${LEVELS[c.n]}</span>
+          <div class="thumb-bot">${c.tech || c.c}</div>
+        </div>
+        <div class="course-body">
+          <h6 class="course-title">${c.t}</h6>
+          <div class="course-instructor">
+            <svg width="10" height="10" viewBox="0 0 10 10" fill="var(--neon)" opacity=".7"><circle cx="5" cy="3.5" r="2"/><path d="M1 9c0-2 1.8-3.5 4-3.5S9 7 9 9"/></svg>
+            ${c.i}
+          </div>
+          <div class="course-tags">
+            ${c.cert ? '<span class="c-tag c-tag-cert">✦ Cert.</span>'  : ''}
+            ${c.vid  ? '<span class="c-tag c-tag-video">▶ Video</span>' : ''}
+            ${c.code ? '<span class="c-tag">&lt;/&gt; Code</span>'      : ''}
+            ${c.live ? '<span class="c-tag">◉ Live</span>'              : ''}
+          </div>
+          <div class="course-meta">
+            <span>◷ ${c.h}h</span>
+            <span># ID-${String(c.id).padStart(3,'0')}</span>
+          </div>
+          <div class="course-actions">
+            <button class="btn-neon flex-fill"
+              data-bs-toggle="collapse"
+              data-bs-target="#detail-${c.id}"
+              aria-expanded="false">
+              ◈ Detalhes
+            </button>
+            <button class="btn-ghost" onclick="deleteCourse(${c.id})" title="Remover curso">✕</button>
+          </div>
+        </div>
+        <div class="collapse" id="detail-${c.id}">
+          <div class="course-detail">
+            <span class="detail-lbl">// DESCRIÇÃO</span>${c.d}
+          </div>
+        </div>
+      </div>`;
+    grid.appendChild(col);
+  });
+
+  /* tooltips on delete buttons */
+  grid.querySelectorAll('[title]').forEach(el => new bootstrap.Tooltip(el, { trigger: 'hover' }));
+
+  renderPagination(total);
+}
+
+/* ── PAGINATION ── */
+function renderPagination(total) {
+  const ul = document.getElementById('pg-list');
+  ul.innerHTML = '';
+  ul.innerHTML += `<li class="page-item${currentPage===1?' disabled':''}">
+    <a class="page-link" href="#courses" onclick="goPage(${currentPage-1})">‹</a></li>`;
+  for (let i = 1; i <= total; i++) {
+    ul.innerHTML += `<li class="page-item${i===currentPage?' active':''}">
+      <a class="page-link" href="#courses" onclick="goPage(${i})">${i}</a></li>`;
+  }
+  ul.innerHTML += `<li class="page-item${currentPage===total?' disabled':''}">
+    <a class="page-link" href="#courses" onclick="goPage(${currentPage+1})">›</a></li>`;
+}
+function goPage(p) {
+  const t = Math.ceil(filteredDb().length / PER_PAGE);
+  if (p < 1 || p > t) return;
+  currentPage = p; renderGrid();
+}
+
+/* ── PROGRESS ── */
+function updateProgress() {
+  const n = db.length, max = 20;
+  const pct = Math.min(Math.round((n / max) * 100), 100);
+  document.getElementById('main-bar').style.width  = pct + '%';
+  document.getElementById('prog-pct').textContent  = pct + '%';
+  document.getElementById('prog-det').textContent  = `${n} / ${max} cursos`;
+
+  const fe  = db.filter(c => c.c === 'Front-End' || c.c === 'Back-End').length;
+  const dvo = db.filter(c => c.c === 'DevOps').length;
+  const ai  = db.filter(c => c.c === 'IA & ML'  || c.c === 'Segurança').length;
+
+  const setBar = (barId, lblId, val) => {
+    const p = n ? Math.round((val / n) * 100) : 0;
+    document.getElementById(barId).style.width = p + '%';
+    document.getElementById(lblId).textContent = p + '%';
+  };
+  setBar('bar-fe','pct-fe', fe);
+  setBar('bar-do','pct-do', dvo);
+  setBar('bar-ai','pct-ai', ai);
+}
+
+/* ══════════════════════════════════════════
+   FILTERS
+══════════════════════════════════════════ */
+document.querySelectorAll('.fbtn[data-filter]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.fbtn[data-filter]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeFilter  = btn.dataset.filter;
+    currentPage   = 1;
+    renderGrid();
+  });
+});
+
+/* dropdown filter items */
+document.querySelectorAll('.dd-item[data-filter]').forEach(el => {
+  el.addEventListener('click', e => {
+    e.preventDefault();
+    activeFilter = el.dataset.filter;
+    document.querySelectorAll('.fbtn[data-filter]').forEach(b => b.classList.remove('active'));
+    currentPage = 1; renderGrid();
+  });
+});
+
+function sortCourses(mode) {
+  if (mode === 'az') db.sort((a,b) => a.t.localeCompare(b.t));
+  if (mode === 'za') db.sort((a,b) => b.t.localeCompare(a.t));
+  if (mode === 'h')  db.sort((a,b) => b.h - a.h);
+  currentPage = 1; renderGrid();
+}
+
+/* ══════════════════════════════════════════
+   RANGE LABEL
+══════════════════════════════════════════ */
+document.getElementById('f-level').addEventListener('input', function () {
+  document.getElementById('nivel-lbl').textContent = LEVEL_LBL[this.value];
+});
+
+/* ══════════════════════════════════════════
+   SAVE COURSE
+══════════════════════════════════════════ */
+document.getElementById('btn-save').addEventListener('click', () => {
+  const form = document.getElementById('course-form');
+  form.classList.add('was-validated');
+  if (!form.checkValidity()) return;
+
+  const spinner = document.getElementById('save-spinner');
+  spinner.style.display = 'inline-block';
+  document.getElementById('btn-save').disabled = true;
+
+  /* simulate loading with spinner */
+  setTimeout(() => {
+    spinner.style.display = 'none';
+    document.getElementById('btn-save').disabled = false;
+
+    const novo = {
+      id:   nextId++,
+      t:    document.getElementById('f-title').value.trim(),
+      i:    document.getElementById('f-inst').value.trim(),
+      c:    document.getElementById('f-cat').value,
+      h:    parseInt(document.getElementById('f-hours').value),
+      d:    document.getElementById('f-desc').value.trim(),
+      n:    parseInt(document.getElementById('f-level').value),
+      cert: document.getElementById('f-cert').checked,
+      vid:  document.getElementById('f-video').checked,
+      code: document.getElementById('f-code').checked,
+      live: document.getElementById('f-live').checked,
+      tech: document.getElementById('f-tech').value.trim(),
+    };
+    db.push(novo);
+
+    bootstrap.Modal.getInstance(document.getElementById('modal-add')).hide();
+    form.reset();
+    form.classList.remove('was-validated');
+    document.getElementById('nivel-lbl').textContent = 'INTERMEDIÁRIO';
+
+    renderAll();
+    showAlert('ok',  `✓ Curso <strong>"${novo.t}"</strong> registrado com sucesso.`);
+    showToast(`"${novo.t}" adicionado ao catálogo.`);
+  }, 900);
+});
+
+function deleteCourse(id) {
+  const c = db.find(x => x.id === id);
+  db = db.filter(x => x.id !== id);
+  renderAll();
+  showAlert('err', `✕ Curso <strong>"${c.t}"</strong> removido do sistema.`);
+  showToast(`"${c.t}" removido.`);
+}
+
+function showAlert(type, html) {
+  const zone = document.getElementById('alert-zone');
+  const el = document.createElement('div');
+  el.className = `alert alert-dismissible fade show nexus-alert nexus-alert-${type} mb-2`;
+  el.innerHTML = html + '<button type="button" class="btn-close" data-bs-dismiss="alert" style="filter:invert(1) opacity(.4)"></button>';
+  zone.prepend(el);
+  setTimeout(() => bootstrap.Alert.getOrCreateInstance(el)?.close(), 4500);
+}
+
+function showToast(msg) {
+  document.getElementById('toast-msg').textContent = msg;
+  bootstrap.Toast.getOrCreateInstance(
+    document.getElementById('main-toast'), { delay: 3500 }
+  ).show();
+}
+
+['btn-add-nav','btn-add-courses'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) new bootstrap.Popover(el, {
+    content: 'Cadastre um novo curso tech na plataforma NEXUS.',
+    trigger: 'hover focus',
+    placement: 'bottom',
+  });
+});
+
+function initScrollSpy() {
+  const sections = document.querySelectorAll('section[id]');
+  const links    = document.querySelectorAll('.nav-pill');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(l => l.classList.remove('active'));
+        const active = document.querySelector(`.nav-pill[href="#${e.target.id}"]`);
+        if (active) active.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-55% 0px -44% 0px' });
+  sections.forEach(s => obs.observe(s));
+}
+</script>
+</body>
+</html>
